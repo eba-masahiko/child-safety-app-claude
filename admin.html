@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>子ども安全相談 - 機関向け管理画面</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const Shield = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    );
+
+    const BarChart = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <line x1="12" y1="20" x2="12" y2="10"/>
+        <line x1="18" y1="20" x2="18" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="16"/>
+      </svg>
+    );
+
+    const Users = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    );
+
+    const AlertTriangle = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    );
+
+    const FileText = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+    );
+
+    const Settings = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 1v6m0 6v6m8.66-15.66l-4.24 4.24m-8.49 8.49l-4.24 4.24M23 12h-6m-6 0H1m15.66 8.66l-4.24-4.24m-8.49-8.49l-4.24-4.24"/>
+      </svg>
+    );
+
+    function AdminDashboard() {
+      const [view, setView] = useState('dashboard');
+      const [stats, setStats] = useState({
+        totalCases: 0,
+        emergency: 0,
+        bullying: 0,
+        family: 0,
+        school: 0,
+        mental: 0
+      });
+      const [recentCases, setRecentCases] = useState([]);
+
+      useEffect(() => {
+        const demoStats = {
+          totalCases: 247,
+          emergency: 23,
+          bullying: 89,
+          family: 45,
+          school: 56,
+          mental: 34
+        };
+        setStats(demoStats);
+
+        const demoCases = [
+          { id: 1, time: '2024-01-15 14:32', category: 'いじめ', status: '対応中', priority: '中' },
+          { id: 2, time: '2024-01-15 13:15', category: '緊急', status: '完了', priority: '高' },
+          { id: 3, time: '2024-01-15 11:20', category: '家族', status: '対応中', priority: '中' },
+          { id: 4, time: '2024-01-15 10:05', category: '学校', status: '新規', priority: '低' },
+          { id: 5, time: '2024-01-15 09:42', category: 'メンタル', status: '対応中', priority: '中' }
+        ];
+        setRecentCases(demoCases);
+      }, []);
+
+      return (
+        <div className="min-h-screen bg-gray-50">
+          <div className="bg-blue-600 text-white p-4 shadow-lg">
+            <div className="max-w-7xl mx-auto flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Shield size={32} />
+                <div>
+                  <h1 className="font-bold text-2xl">子ども安全相談システム</h1>
+                  <p className="text-sm opacity-90">機関向け管理画面</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button className="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800">ログアウト</button>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border-b">
+            <div className="max-w-7xl mx-auto flex gap-1 p-2">
+              <button
+                onClick={() => setView('dashboard')}
+                className={`px-4 py-2 rounded flex items-center gap-2 ${view === 'dashboard' ? 'bg-blue-100 text-blue-700 font-semibold' : 'hover:bg-gray-100'}`}
+              >
+                <BarChart size={20} />
+                ダッシュボード
+              </button>
+              <button
+                onClick={() => setView('cases')}
+                className={`px-4 py-2 rounded flex items-center gap-2 ${view === 'cases' ? 'bg-blue-100 text-blue-700 font-semibold' : 'hover:bg-gray-100'}`}
+              >
+                <FileText size={20} />
+                相談履歴
+              </button>
+              <button
+                onClick={() => setView('resources')}
+                className={`px-4 py-2 rounded flex items-center gap-2 ${view === 'resources' ? 'bg-blue-100 text-blue-700 font-semibold' : 'hover:bg-gray-100'}`}
+              >
+                <Users size={20} />
+                リソース管理
+              </button>
+              <button
+                onClick={() => setView('settings')}
+                className={`px-4 py-2 rounded flex items-center gap-2 ${view === 'settings' ? 'bg-blue-100 text-blue-700 font-semibold' : 'hover:bg-gray-100'}`}
+              >
+                <Settings size={20} />
+                設定
+              </button>
+            </div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-6">
+            {view === 'dashboard' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold mb-4">統計情報</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+                      <div className="text-3xl font-bold text-blue-600">{stats.totalCases}</div>
+                      <div className="text-gray-600 mt-1">総相談件数</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
+                      <div className="text-3xl font-bold text-red-600">{stats.emergency}</div>
+                      <div className="text-gray-600 mt-1">緊急対応</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-orange-500">
+                      <div className="text-3xl font-bold text-orange-600">{stats.bullying}</div>
+                      <div className="text-gray-600 mt-1">いじめ</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+                      <div className="text-3xl font-bold text-blue-600">{stats.family}</div>
+                      <div className="text-gray-600 mt-1">家族問題</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+                      <div className="text-3xl font-bold text-green-600">{stats.school}</div>
+                      <div className="text-gray-600 mt-1">学校関連</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
+                      <div className="text-3xl font-bold text-purple-600">{stats.mental}</div>
+                      <div className="text-gray-600 mt-1">メンタル</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle size={24} className="text-yellow-600 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-bold text-lg mb-1">緊急対応が必要なケース: 3件</h3>
+                      <p className="text-gray-700">24時間以内に対応が必要なケースがあります。優先的に確認してください。</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-bold mb-4">最近の相談</h2>
+                  <div className="bg-white rounded-lg shadow overflow-hidden">
+                    <table className="w-full">
+                      <thead className="bg-gray-50 border-b">
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">日時</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">カテゴリ</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ステータス</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">優先度</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {recentCases.map((c) => (
+                          <tr key={c.id} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm">{c.time}</td>
+                            <td className="px-6 py-4">
+                              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                c.category === '緊急' ? 'bg-red-100 text-red-800' :
+                                c.category === 'いじめ' ? 'bg-orange-100 text-orange-800' :
+                                c.category === '家族' ? 'bg-blue-100 text-blue-800' :
+                                c.category === '学校' ? 'bg-green-100 text-green-800' :
+                                'bg-purple-100 text-purple-800'
+                              }`}>
+                                {c.category}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                c.status === '新規' ? 'bg-gray-100 text-gray-800' :
+                                c.status === '対応中' ? 'bg-blue-100 text-blue-800' :
+                                'bg-green-100 text-green-800'
+                              }`}>
+                                {c.status}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                c.priority === '高' ? 'bg-red-100 text-red-800' :
+                                c.priority === '中' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {c.priority}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <button className="text-blue-600 hover:text-blue-800 font-semibold text-sm">
+                                詳細を見る
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {view === 'cases' && (
+              <div>
+                <h2 className="text-2xl font-bold mb-4">相談履歴管理</h2>
+                <div className="bg-white rounded-lg shadow p-6">
+                  <div className="flex gap-4 mb-6">
+                    <input
+                      type="text"
+                      placeholder="検索..."
+                      className="flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                    <select className="px-4 py-2 border rounded-lg">
+                      <option>すべてのカテゴリ</option>
+                      <option>緊急</option>
+                      <option>いじめ</option>
+                      <option>家族</option>
+                      <option>学校</option>
+                      <option>メンタル</option>
+                    </select>
+                    <select className="px-4 py-2 border rounded-lg">
+                      <option>すべてのステータス</option>
+                      <option>新規</option>
+                      <option>対応中</option>
+                      <option>完了</option>
+                    </select>
+                  </div>
+                  <p className="text-gray-600">相談履歴の詳細表示機能（実装例）</p>
+                </div>
+              </div>
+            )}
+
+            {view === 'resources' && (
+              <div>
+                <h2 className="text-2xl font-bold mb-4">リソース管理</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-lg shadow p-6">
+                    <h3 className="font-bold text-lg mb-4">対応可能なカウンセラー</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-green-50 rounded">
+                        <div>
+                          <div className="font-semibold">田中 花子</div>
+                          <div className="text-sm text-gray-600">対応可能</div>
+                        </div>
+                        <div className="bg-green-500 w-3 h-3 rounded-full"></div>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-yellow-50 rounded">
+                        <div>
+                          <div className="font-semibold">佐藤 太郎</div>
+                          <div className="text-sm text-gray-600">対応中 (2件)</div>
+                        </div>
+                        <div className="bg-yellow-500 w-3 h-3 rounded-full"></div>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div>
+                          <div className="font-semibold">鈴木 一郎</div>
+                          <div className="text-sm text-gray-600">オフライン</div>
+                        </div>
+                        <div className="bg-gray-400 w-3 h-3 rounded-full"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg shadow p-6">
+                    <h3 className="font-bold text-lg mb-4">連携機関</h3>
+                    <div className="space-y-3">
+                      <div className="p-3 border rounded">
+                        <div className="font-semibold">警察署</div>
+                        <div className="text-sm text-gray-600">110 / 緊急時</div>
+                      </div>
+                      <div className="p-3 border rounded">
+                        <div className="font-semibold">児童相談所</div>
+                        <div className="text-sm text-gray-600">189 / 虐待対応</div>
+                      </div>
+                      <div className="p-3 border rounded">
+                        <div className="font-semibold">教育委員会</div>
+                        <div className="text-sm text-gray-600">いじめ・学校問題</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {view === 'settings' && (
+              <div>
+                <h2 className="text-2xl font-bold mb-4">システム設定</h2>
+                <div className="bg-white rounded-lg shadow p-6">
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="font-bold mb-3">通知設定</h3>
+                      <label className="flex items-center gap-3">
+                        <input type="checkbox" defaultChecked className="w-5 h-5" />
+                        <span>緊急ケースの通知を受け取る</span>
+                      </label>
+                      <label className="flex items-center gap-3 mt-2">
+                        <input type="checkbox" defaultChecked className="w-5 h-5" />
+                        <span>新規相談の通知を受け取る</span>
+                      </label>
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold mb-3">多言語設定</h3>
+                      <p className="text-gray-600 mb-2">対応言語（子ども向け画面）</p>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded">日本語</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded">English</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded">中文</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded">한국어</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded">Tiếng Việt</span>
+                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded">Português</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold mb-3">データ保持期間</h3>
+                      <select className="px-4 py-2 border rounded-lg">
+                        <option>1年</option>
+                        <option>2年</option>
+                        <option>3年</option>
+                        <option>5年</option>
+                      </select>
+                    </div>
+
+                    <div className="pt-4 border-t">
+                      <button className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+                        設定を保存
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<AdminDashboard />, document.getElementById('root'));
+  </script>
+</body>
+</html>
